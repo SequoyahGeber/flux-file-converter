@@ -11,7 +11,8 @@ struct DoneSheet<Content: View>: View {
             }
         }
         #if os(macOS)
-        .frame(width: 620, height: 560)
+        // Settings sheets on the Mac (standard §Settings): at least 400 tall, ideally 520; the content scrolls.
+        .frame(minWidth: 620, idealWidth: 620, minHeight: 400, idealHeight: 520)
         #endif
     }
 }
