@@ -320,7 +320,7 @@ async function announcementFixtures(electronApp, url) {
       1,
     );
     await textSizes(page, 'Fixture queue', ['.file-info', '.unsupported-label']);
-    await textContrast(page, ['.unsupported-label', '.workspace-footer']);
+    await textContrast(page, ['.unsupported-label', '.page-heading']);
     await actionContrast(page, '.remove-button', 3);
     const node = await page.locator('.notification').elementHandle();
     await notification(page, node, '');
@@ -432,7 +432,7 @@ async function announcementFixtures(electronApp, url) {
       '.result-button',
       '.unsupported-label',
     ]);
-    await textContrast(page, ['.row-warning', '.unsupported-label', '.workspace-footer']);
+    await textContrast(page, ['.row-warning', '.unsupported-label', '.page-heading']);
     await actionContrast(page, '.result-button');
     await page.getByRole('button', { name: 'Dismiss notification', exact: true }).click();
     await notification(page, node, '');
@@ -547,7 +547,7 @@ async function announcementFixtures(electronApp, url) {
     await page.getByRole('button', { name: 'Clear', exact: true }).click();
     await textSizes(page, 'Native sample picker', [
       '.sample-picker select',
-      '.sample-picker small',
+      '.sample-picker button',
     ]);
     for (const viewport of [
       { width: 900, height: 560 },
@@ -634,8 +634,8 @@ async function main() {
   try {
     await page.waitForSelector('h1');
     await currentPage(page, 'Convert files');
-    await textSizes(page, 'Home', ['.dropzone', '.art-file span', '.workspace-footer']);
-    await textContrast(page, ['.workspace-footer']);
+    await textSizes(page, 'Home', ['.dropzone', '.art-file span', '.page-heading']);
+    await textContrast(page, ['.page-heading']);
     const notice = await page.locator('.notification').elementHandle();
     await notification(page, notice, '');
     assert.equal(await page.getByRole('button', { name: 'Convert files', exact: true }).count(), 1);

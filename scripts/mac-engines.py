@@ -51,6 +51,22 @@ def copy(source, destination):
     if source.is_dir():
         subprocess.run(['ditto', '--noextattr', '--norsrc', str(source), str(destination)], check=True)
     else: shutil.copy2(source, destination)
+
+def ghostscript_paths(prefix):
+    share = prefix / 'share/ghostscript'
+    # Homebrew can put the runtime files directly in share/ghostscript.
+    # Other Ghostscript packages use a version subdirectory.
+    init_files = [share / 'Resource/Init/gs_init.ps', *sorted(share.glob('*/Resource/Init/gs_init.ps'))]
+    paths = []
+    for init_file in init_files:
+        if init_file.is_file():
+            runtime = init_file.parents[2]
+            paths.extend([init_file.parent, runtime / 'lib', runtime / 'Resource/Font',
+                          runtime / 'fonts', runtime / 'iccprofiles'])
+    if not paths:
+        raise RuntimeError(f'Bundled Ghostscript is missing gs_init.ps under {share}')
+    return paths
+
 def main():
     DEST.mkdir(parents=True, exist_ok=True)
     refresh = '--refresh' in sys.argv
@@ -175,7 +191,7 @@ def main():
         'MAGICK_CONFIGURE_PATH': relative(list((magick_root/'etc').glob('ImageMagick*')) + list((magick_root/'share').glob('ImageMagick*'))),
         'MAGICK_CODER_MODULE_PATH': relative(list((magick_root/'lib').glob('ImageMagick*/modules*/coders'))),
         'MAGICK_CODER_FILTER_PATH': relative(list((magick_root/'lib').glob('ImageMagick*/modules*/filters'))),
-        'GS_LIB': relative(list((gs_root/'share/ghostscript').glob('*/Resource/Init')) + list((gs_root/'share/ghostscript').glob('*/lib')) + list((gs_root/'share/ghostscript').glob('*/Resource/Font'))),
+        'GS_LIB': relative(ghostscript_paths(gs_root)),
         'TESSDATA_PREFIX': relative([tess_root/'share/tessdata']),
     }
     (DEST / 'engines.json').write_text(json.dumps({'schemaVersion':1,'engines':manifest,'excludedEngines':[] if with_3d else ['blender'],'distributionReady':False,'environment':environment,'architectures':macho_architectures(DEST)}))

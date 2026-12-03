@@ -65,6 +65,7 @@ const exec = util.promisify(cp.execFile),
   await job(pdf, 'txt');
   await job(pdf, 'docx');
   await job(pdf, 'pdf', 'compress', 'lossless');
+  await job(pdf, 'pdf', 'compress', 'lossy');
   const epub = await job(md, 'epub');
   await job(epub, 'txt');
   const mobi = await job(epub, 'mobi');

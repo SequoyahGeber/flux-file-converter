@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Plus,
-  ChevronRight,
   ChevronDown,
   X,
   Search,
@@ -31,10 +30,8 @@ import {
   Minimize2,
   SlidersHorizontal,
   RotateCcw,
-  LockKeyhole,
   Box,
   Upload,
-  Zap,
   Cuboid,
   Type,
   Captions,
@@ -131,9 +128,9 @@ function FileGlyph({ family, ext, large = false }) {
     </div>
   );
 }
-function Logo({ small = false }) {
+function Logo() {
   return (
-    <div className={`logo ${small ? 'small' : ''}`}>
+    <div className="logo">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
         <path
           d="M5 8h14m0 0-4-4m4 4-4 4M19 16H5m0 0 4-4m-4 4 4 4"
@@ -377,8 +374,8 @@ function App() {
   );
   const formatCount = families.reduce((n, f) => n + f.formats.length, 0);
   const titles = {
-    convert: 'File converter',
-    compress: 'File compressor',
+    convert: 'Convert files',
+    compress: 'Compress files',
     archive: 'ZIP & Unzip',
     history: 'Recent files',
     formats: 'All formats',
@@ -573,21 +570,6 @@ function App() {
           </SideButton>
         </nav>
         <div className="sidebar-bottom">
-          <div className="privacy-card">
-            <div className="privacy-icon">
-              <ShieldCheck size={20} />
-            </div>
-            <b>A little more private.</b>
-            <p>
-              Your files stay right here.
-              <br />
-              Every conversion is local.
-            </p>
-            <span>
-              <span className="green-dot" />
-              No cloud. No uploads.
-            </span>
-          </div>
           <SideButton
             active={route === 'settings'}
             onNavigate={navigate}
@@ -596,20 +578,11 @@ function App() {
           >
             Settings
           </SideButton>
-          <div className="version">
-            <Logo small />
-            <span>Made for your Mac</span>
-            <span>{nativeLocal ? `v${reviewInfo.appVersion || ''}` : 'v1.0'}</span>
-          </div>
+          <div className="version">{nativeLocal ? reviewInfo.appVersion : '1.0'}</div>
         </div>
       </aside>
       <main className="main" tabIndex={-1}>
         <header className="topbar">
-          <div className="breadcrumb">
-            Workspace
-            <ChevronRight size={13} />
-            <b>{titles[route]}</b>
-          </div>
           <div className="topbar-actions">
             <span className="local-badge">
               <span className="green-dot" />
@@ -640,61 +613,7 @@ function App() {
           )}
           {['convert', 'compress', 'archive'].includes(route) && (
             <>
-              <div className="page-heading">
-                <div>
-                  <div className="eyebrow">
-                    <span className="purple-dot" />
-                    {mode === 'convert'
-                      ? 'A NEW FORMAT, IN A MOMENT'
-                      : mode === 'compress'
-                        ? 'LESS SPACE. MORE POSSIBILITIES.'
-                        : 'EVERYTHING, ALL TOGETHER'}
-                  </div>
-                  <h1>
-                    {mode === 'convert' ? (
-                      <>
-                        Good files.
-                        <br />
-                        New possibilities<span>.</span>
-                      </>
-                    ) : mode === 'compress' ? (
-                      <>
-                        Big ideas.
-                        <br />
-                        Smaller files<span>.</span>
-                      </>
-                    ) : (
-                      <>
-                        Pack it up.
-                        <br />
-                        Or open it out<span>.</span>
-                      </>
-                    )}
-                  </h1>
-                  <p>
-                    {mode === 'convert'
-                      ? 'Images, videos, documents, and everything in between.'
-                      : mode === 'compress'
-                        ? 'Make room without giving up more than you want to.'
-                        : nativeLocal
-                          ? 'Create a ZIP from selected files, or safely extract an archive.'
-                          : 'Create a ZIP from files and folders, or safely extract an archive.'}
-                    <br />
-                    {mode === 'convert'
-                      ? 'One place to turn your files into what you need.'
-                      : mode === 'compress'
-                        ? 'Choose lossless optimization or a smaller file with lower quality.'
-                        : 'Your originals stay exactly where they are.'}
-                  </p>
-                </div>
-                <div className="heading-meta">
-                  <span className="format-pill">
-                    <Grid2X2 size={14} />
-                    {formatCount} recognized formats
-                  </span>
-                  <span>One very useful app.</span>
-                </div>
-              </div>
+              <h1 className="page-heading">{titles[route]}</h1>
               {mode === 'compress' && (
                 <div className="mode-options" role="group" aria-label="Compression mode">
                   <button
@@ -716,7 +635,7 @@ function App() {
                     <ShieldCheck size={18} />
                     <span>
                       <b>Lossless</b>
-                      <small>Keep the details. Optimize or ZIP.</small>
+                      <small>Optimize or create a ZIP without reducing quality.</small>
                     </span>
                     <span className="radio" />
                   </button>
@@ -739,7 +658,7 @@ function App() {
                     <Minimize2 size={18} />
                     <span>
                       <b>Smaller file</b>
-                      <small>Trade some quality for more space.</small>
+                      <small>Reduces quality to save space.</small>
                     </span>
                     <span className="radio" />
                   </button>
@@ -816,18 +735,11 @@ function App() {
                   </div>
                   <h2>
                     {adding
-                      ? 'Reading your files…'
+                      ? 'Reading files…'
                       : mode === 'archive' && archiveMode === 'extract'
-                        ? 'Drop your archives here'
-                        : 'Drop your files here'}
+                        ? 'Drop archives here'
+                        : 'Drop files here'}
                   </h2>
-                  <p>
-                    {mode === 'archive' && archiveMode === 'pack'
-                      ? nativeLocal
-                        ? 'Selected files. Bundle them into one ZIP.'
-                        : 'Files or folders. Bundle them into one ZIP.'
-                      : 'A single file or a whole batch. You’re in good hands.'}
-                  </p>
                   <div className="drop-buttons">
                     <button
                       className="primary-button"
@@ -849,10 +761,6 @@ function App() {
                         Choose folder
                       </button>
                     )}
-                  </div>
-                  <div className="drop-footnote">
-                    <LockKeyhole size={12} />
-                    Never uploaded. Never shared.
                   </div>
                   {nativeLocal && reviewInfo.samples.length > 0 && (
                     <div className="sample-picker">
@@ -883,7 +791,6 @@ function App() {
                       >
                         Explore a sample file
                       </button>
-                      <small>Fictional files · Same local conversion and save flow</small>
                     </div>
                   )}
                 </div>
@@ -1308,7 +1215,7 @@ function App() {
               {!queue.length && (
                 <>
                   <div className="section-label">
-                    <span>A FEW OF THE POSSIBILITIES</span>
+                    <span>Supported formats</span>
                     <button className="text-button" onClick={() => setRoute('formats')}>
                       Explore all formats
                       <ArrowUpRight size={14} />
@@ -1316,25 +1223,14 @@ function App() {
                   </div>
                   <div className="possibility-grid">
                     {[
-                      [
-                        'image',
-                        'Images',
-                        'PNG, JPG, WebP, HEIC',
-                        'A fresh format for every photo.',
-                      ],
-                      [
-                        'video',
-                        'Video & audio',
-                        'MP4, MKV, MP3, WAV',
-                        'From the big screen to a voice note.',
-                      ],
+                      ['image', 'Images', 'PNG, JPG, WebP, HEIC'],
+                      ['video', 'Video & audio', 'MP4, MKV, MP3, WAV'],
                       [
                         'document',
                         'Documents',
                         nativeLocal ? 'DOCX, PDF, RTF, EPUB' : 'DOCX, PDF, EPUB, XLSX',
-                        'Ready to read, share, or work on.',
                       ],
-                    ].map(([id, title, formats, subtitle]) => {
+                    ].map(([id, title, formats]) => {
                       const Icon = icons[id];
                       return (
                         <button
@@ -1351,33 +1247,18 @@ function App() {
                           <ArrowUpRight className="card-arrow" size={16} />
                           <h3>{title}</h3>
                           <span>{formats}</span>
-                          <p>{subtitle}</p>
                         </button>
                       );
                     })}
                   </div>
                 </>
               )}
-              <div className="workspace-footer">
-                <span>
-                  <Zap size={13} />
-                  Less friction. More flow.
-                </span>
-                <span>
-                  Private by design
-                  <ShieldCheck size={13} />
-                </span>
-              </div>
             </>
           )}
           {route === 'history' && (
             <>
               <div className="utility-heading">
-                <div className="eyebrow">READY WHEN YOU ARE</div>
-                <h1>
-                  Recent files<span>.</span>
-                </h1>
-                <p>Your latest conversions, compressions, and archives.</p>
+                <h1>{titles.history}</h1>
               </div>
               <div className="utility-toolbar">
                 <span>{history.length} results</span>
@@ -1417,10 +1298,9 @@ function App() {
               {!history.length ? (
                 <div className="empty-state">
                   <Clock3 size={30} />
-                  <h2>A clean slate.</h2>
-                  <p>Converted files will appear here, ready to find again.</p>
+                  <h2>No recent files</h2>
                   <button className="secondary-button" onClick={() => setRoute('convert')}>
-                    Convert your first file
+                    Convert files
                     <ArrowRight size={15} />
                   </button>
                 </div>
@@ -1471,14 +1351,7 @@ function App() {
           {route === 'formats' && (
             <>
               <div className="utility-heading">
-                <div className="eyebrow">FIND YOUR NEXT FORMAT</div>
-                <h1>
-                  A world of formats<span>.</span>
-                </h1>
-                <p>
-                  {formatCount} recognized formats and engine aliases, with compatible output
-                  choices for every file.
-                </p>
+                <h1>{titles.formats}</h1>
               </div>
               <div className="format-search">
                 <Search size={19} />
@@ -1598,11 +1471,7 @@ function App() {
           {route === 'settings' && (
             <>
               <div className="utility-heading">
-                <div className="eyebrow">MAKE YOURSELF AT HOME</div>
-                <h1>
-                  Your workspace<span>.</span>
-                </h1>
-                <p>Everything you need. Right here on your Mac.</p>
+                <h1>{titles.settings}</h1>
               </div>
               <section className="settings-card">
                 <h3>
@@ -1651,7 +1520,6 @@ function App() {
                     Refresh
                   </button>
                 </div>
-                <p>These local tools power the supported formats. No files leave your computer.</p>
                 <div className="engine-list">
                   {[
                     ['magick', 'ImageMagick', 'Camera RAW, Photoshop, scientific images, and more'],
@@ -1703,16 +1571,6 @@ function App() {
                   ))}
                 </div>
               </section>
-              <div className="settings-privacy">
-                <ShieldCheck size={24} />
-                <div>
-                  <b>Local by default. Always.</b>
-                  <p>
-                    Flux doesn’t send your files to a server. Only recent output paths are kept in
-                    the app’s local history.
-                  </p>
-                </div>
-              </div>
             </>
           )}
         </div>
@@ -1720,8 +1578,7 @@ function App() {
       {dragging && (
         <div className="drag-overlay">
           <Upload size={42} />
-          <h2>Drop to add your files</h2>
-          <p>They’ll stay on your Mac.</p>
+          <h2>Drop to add files</h2>
         </div>
       )}
       <div
