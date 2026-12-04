@@ -154,7 +154,7 @@ regression test that cancels a Ghostscript job and checks the temp folder.
 
 ## AUD-004 — Mac UI test: the Help-menu feedback form never finishes preparing its report
 
-- **Status:** OPEN (found 4 December 2026).
+- **Status:** FIXED 4 December 2026 by the SharedKit 0.4.10 pin: `testFeedbackFromTheHelpMenu` passes (found the same day).
 - **Test:** `FluxMacUITests.testFeedbackFromTheHelpMenu` fails with No “Send” (feedback.send). The other seven Mac UI tests
   pass (`.test-output/mac-uitests/results-20261204-092753.xcresult`, kept in
   `build/retired-worktrees/fast-waits/`).
@@ -163,5 +163,6 @@ regression test that cancels a Ghostscript job and checks the temp folder.
 - **Likely cause:** the pinned SharedKit 0.4.3 builds the report (screenshot and diagnostics) on the main actor. 0.4.4
   moved the build off the main actor (617e39c) and 0.4.8 takes the Mac screenshot from the window server and presents
   the form as an AppKit sheet (d4927f0, e17a465). Mac Control saw the same symptom before 0.4.8 (its AUD-007).
-- **Suggested fix:** move Flux to the current SharedKit tag (0.4.10 or later). A new pin needs one full UI run on the
-  iPhone and the Mac.
+- **Fix:** Flux moved to SharedKit 0.4.10. The owner chose targeted runs for this bump (shared flows and audits, not
+  full suites); the Mac run passed this test. The same pin uncovered a false contrast flag on the iPhone result card's
+  Share… link (measured 9.5:1), now a per-element measured exception (FX-A11Y-01, `ReviewerAccessTests.audit`).
