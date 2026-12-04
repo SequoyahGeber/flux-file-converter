@@ -105,7 +105,7 @@ final class ReviewerAccessTests: XCTestCase {
         XCTAssertTrue(SharedUIFlows.appears(convert, within: 10))
         if !convert.isHittable { app.scrollViews[AccessibilityID.Converter.workspace].swipeUp() }
         convert.tap()
-        XCTAssertTrue(app.buttons[AccessibilityID.Converter.save].waitForExistence(timeout: 60))
+        XCTAssertTrue(SharedUIFlows.appears(app.buttons[AccessibilityID.Converter.save], within: 60))
         try audit()
         app.scrollViews[AccessibilityID.Converter.workspace].swipeDown()
         openSettings()
@@ -125,7 +125,7 @@ final class ReviewerAccessTests: XCTestCase {
         start()
         let workspace = app.scrollViews[AccessibilityID.Converter.workspace]
         func reveal(_ element: XCUIElement, _ name: String) {
-            XCTAssertTrue(element.waitForExistence(timeout: 10), name)
+            XCTAssertTrue(SharedUIFlows.appears(element, within: 10), name)
             for _ in 0..<4 {
                 if element.isHittable && element.frame.midY < app.frame.maxY - 100 { break }
                 workspace.swipeUp()
@@ -147,8 +147,8 @@ final class ReviewerAccessTests: XCTestCase {
                 let handle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08))
                 handle.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
             }
-            let available = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND enabled == true"), object: app.buttons[AccessibilityID.Converter.save])
-            XCTAssertEqual(XCTWaiter.wait(for: [available], timeout: 10), .completed, "Cancelled export stays available")
+            let available = app.buttons[AccessibilityID.Converter.save]
+            XCTAssertTrue(SharedUIFlows.waitUntil(10) { available.exists && available.isEnabled }, "Cancelled export stays available")
         }
         workspace.swipeDown()
         for sample in ["image", "document", "video", "data", "archive"] {
@@ -172,21 +172,20 @@ final class ReviewerAccessTests: XCTestCase {
             let convert = button(AccessibilityID.Converter.convert)
             XCTAssertEqual(convert.label, "Convert")
             convert.tap()
-            XCTAssertTrue(app.buttons[AccessibilityID.Converter.save].waitForExistence(timeout: 60), sample)
+            XCTAssertTrue(SharedUIFlows.appears(app.buttons[AccessibilityID.Converter.save], within: 60), sample)
             XCTAssertEqual(app.buttons[AccessibilityID.Converter.save].label, "Save as…")
             // FX-B-05: the result scrolls into view by itself; no swiping before this check.
             let save = app.buttons[AccessibilityID.Converter.save]
-            let onScreen = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: save)
-            XCTAssertEqual(XCTWaiter.wait(for: [onScreen], timeout: 5), .completed, "Save is on screen after converting: " + sample)
+            XCTAssertTrue(SharedUIFlows.waitUntil(5) { save.isHittable }, "Save is on screen after converting: " + sample)
             XCTAssertLessThan(save.frame.maxY, app.frame.maxY, "Save is inside the screen after converting: " + sample)
             let capture = XCTAttachment(screenshot: app.screenshot()); capture.name = "review-" + sample; capture.lifetime = .keepAlways; add(capture)
             if sample == "image" || sample == "archive" {
                 tap(AccessibilityID.Converter.save)
-                XCTAssertTrue(app.buttons["DOCPicker.actionButton"].waitForExistence(timeout: 30), "System Files save picker: " + sample)
+                XCTAssertTrue(SharedUIFlows.appears(app.buttons["DOCPicker.actionButton"], within: 30), "System Files save picker: " + sample)
                 let picker = XCTAttachment(screenshot: app.screenshot()); picker.name = "review-system-save-" + sample; picker.lifetime = .keepAlways; add(picker)
                 dismissSavePicker()
                 tap(AccessibilityID.Converter.save)
-                XCTAssertTrue(app.buttons["DOCPicker.actionButton"].waitForExistence(timeout: 10), "Save can be retried: " + sample)
+                XCTAssertTrue(SharedUIFlows.appears(app.buttons["DOCPicker.actionButton"], within: 10), "Save can be retried: " + sample)
                 dismissSavePicker()
             }
             let clear = button(AccessibilityID.Converter.clear)
@@ -195,9 +194,9 @@ final class ReviewerAccessTests: XCTestCase {
             // The result was never saved, so clearing asks before deleting it.
             // iOS 27 shows the dialog as a popover whose button nests a second element with the same id.
             let confirm = app.buttons[AccessibilityID.Converter.clearConfirm].firstMatch
-            XCTAssertTrue(confirm.waitForExistence(timeout: 10), "Clear asks before deleting an unsaved result: " + sample)
+            XCTAssertTrue(SharedUIFlows.appears(confirm, within: 10), "Clear asks before deleting an unsaved result: " + sample)
             confirm.tap()
-            XCTAssertTrue(app.buttons[AccessibilityID.Converter.trySample].waitForExistence(timeout: 10), "Cleared job")
+            XCTAssertTrue(SharedUIFlows.appears(app.buttons[AccessibilityID.Converter.trySample], within: 10), "Cleared job")
         }
         XCTAssertFalse(app.staticTexts["Sign in"].exists)
     }
@@ -224,7 +223,7 @@ final class ReviewerAccessTests: XCTestCase {
         if !convert.isHittable { workspace.swipeUp() }
         convert.tap()
         let share = app.buttons[AccessibilityID.Converter.share].firstMatch
-        XCTAssertTrue(share.waitForExistence(timeout: 60), "Share appears with the result")
+        XCTAssertTrue(SharedUIFlows.appears(share, within: 60), "Share appears with the result")
         if !share.isHittable { workspace.swipeUp() }
         share.tap()
         let sheet = app.otherElements["ActivityListView"]

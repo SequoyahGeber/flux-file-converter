@@ -32,20 +32,21 @@ final class FluxMacUITests: XCTestCase {
         UITestAppReuse.launchOrReset(app, bundleID: Self.bundleID, flags: ["-uiTesting"] + flags)
         app.activate()  // a system panel from another app can hold the keyboard
         if waitForPage {
-            XCTAssertTrue(SharedUIFlows.appears(element(in: page, startingWith: "Convert files", type: .other), within: 20),
+            XCTAssertTrue(SharedUIFlows.appears(element(in: page, startingWith: "Convert files"), within: 20),
                           "The converter page did not load")
         }
     }
 
     private var page: XCUIElement { app.webViews.firstMatch }
     private func menuItem(_ menu: String, _ title: String) -> XCUIElement { app.menuBars.menuBarItems[menu].menuItems[title] }
-    /// Page and Settings headings are AXHeading (XCUI type Other, not StaticText), and web buttons carry their text as
-    /// `title`: look for any element whose label, title or value starts with `text`.
+    /// Web buttons carry their text as `title`, and a web page's heading keeps its text in a child static text (the
+    /// heading's own value is its level): look for any element whose label, title or value starts with `text`.
     private func element(in root: XCUIElement, startingWith text: String, type: XCUIElement.ElementType = .any) -> XCUIElement {
         root.descendants(matching: type).matching(NSPredicate(format: "label BEGINSWITH %@ OR title BEGINSWITH %@ OR value BEGINSWITH %@", text, text, text)).firstMatch
     }
     private func becomes(_ element: XCUIElement, _ format: String, within timeout: TimeInterval = 10) -> Bool {
-        XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: format), object: element)], timeout: timeout) == .completed
+        let predicate = NSPredicate(format: format)
+        return SharedUIFlows.waitUntil(timeout) { predicate.evaluate(with: element) }
     }
 
     func testHelpMenuHasTheStandardItems() {
@@ -57,7 +58,7 @@ final class FluxMacUITests: XCTestCase {
         start()
         app.menuBars.menuBarItems["Help"].click()
         let item = menuItem("Help", "Keyboard Shortcuts")
-        XCTAssertTrue(item.waitForExistence(timeout: SharedUIFlows.timeout), "The Help menu lists Keyboard Shortcuts")
+        XCTAssertTrue(SharedUIFlows.appears(item, within: SharedUIFlows.timeout), "The Help menu lists Keyboard Shortcuts")
         item.click()
         XCTAssertTrue(SharedUIFlows.appears(app.descendants(matching: .any)[SharedAccessibilityID.Shortcuts.window], within: SharedUIFlows.timeout))
         for shortcut in ["⌥⌘/", "⌘F", "⌘K", "⌘↩"] {
@@ -91,7 +92,7 @@ final class FluxMacUITests: XCTestCase {
     func testSearchFormatsShortcutOpensTheFormatList() {
         start()
         app.typeKey("f", modifierFlags: .command)
-        XCTAssertTrue(SharedUIFlows.appears(element(in: page, startingWith: "All formats", type: .other), within: SharedUIFlows.timeout),
+        XCTAssertTrue(SharedUIFlows.appears(page.textFields["Search formats"], within: SharedUIFlows.timeout),
                       "⌘F opens All Formats")
     }
 
@@ -103,15 +104,15 @@ final class FluxMacUITests: XCTestCase {
         XCTAssertTrue(becomes(startItem, "enabled == true"), "Start is available with the sample queued")
         app.typeKey(.return, modifierFlags: .command)
         let saveAs = page.buttons["Save as…"].firstMatch
-        XCTAssertTrue(saveAs.waitForExistence(timeout: 60), "The sample converted")
+        XCTAssertTrue(SharedUIFlows.appears(saveAs, within: 60), "The sample converted")
         XCTAssertTrue(becomes(startItem, "enabled == false"), "Start dims once nothing is left to start")
         let saveAll = element(in: page, startingWith: "Save all", type: .button)
-        XCTAssertTrue(saveAll.waitForExistence(timeout: 10), "Save all is offered for the unsaved result")
+        XCTAssertTrue(SharedUIFlows.appears(saveAll, within: 10), "Save all is offered for the unsaved result")
         XCTAssertTrue([saveAll.label, saveAll.title].contains("Save all to “Flux UI test saves”"), "\(saveAll.title) \(saveAll.label)")
         saveAll.click()
         let toast = element(in: page, startingWith: "Saved 1 file to")
-        XCTAssertTrue(toast.waitForExistence(timeout: 20), "Save all reports what it saved")
-        XCTAssertTrue(page.buttons["Show in Finder"].firstMatch.waitForExistence(timeout: 10), "The result is marked saved")
+        XCTAssertTrue(SharedUIFlows.appears(toast, within: 20), "Save all reports what it saved")
+        XCTAssertTrue(SharedUIFlows.appears(page.buttons["Show in Finder"].firstMatch, within: 10), "The result is marked saved")
         XCTAssertFalse(saveAll.exists, "Nothing is left to save")
         XCTAssertTrue(element(in: page, startingWith: "Share", type: .button).exists, "Each result has a Share button")
     }
@@ -122,14 +123,14 @@ final class FluxMacUITests: XCTestCase {
         start(["-simulateLaunchFailure"], waitForPage: false)
         let alert = app.dialogs.matching(NSPredicate(format: "label == 'Flux could not start' OR title == 'Flux could not start'")).firstMatch
         let tryAgain = app.buttons["Try again"].firstMatch
-        XCTAssertTrue(tryAgain.waitForExistence(timeout: 20), "The launch-failure alert appears: \(alert.debugDescription)")
+        XCTAssertTrue(SharedUIFlows.appears(tryAgain, within: 20), "The launch-failure alert appears: \(alert.debugDescription)")
         XCTAssertTrue(app.buttons["Quit Flux"].exists)
         app.buttons["Send Feedback…"].firstMatch.click()
         let close = app.descendants(matching: .any)[SharedAccessibilityID.Feedback.close]
-        XCTAssertTrue(close.waitForExistence(timeout: SharedUIFlows.timeout), "The feedback form opens")
+        XCTAssertTrue(SharedUIFlows.appears(close, within: SharedUIFlows.timeout), "The feedback form opens")
         close.click()
-        XCTAssertTrue(tryAgain.waitForExistence(timeout: 10), "The alert comes back after the form closes")
+        XCTAssertTrue(SharedUIFlows.appears(tryAgain, within: 10), "The alert comes back after the form closes")
         tryAgain.click()
-        XCTAssertTrue(SharedUIFlows.appears(element(in: page, startingWith: "Convert files", type: .other), within: 20), "Try again loads the page")
+        XCTAssertTrue(SharedUIFlows.appears(element(in: page, startingWith: "Convert files"), within: 20), "Try again loads the page")
     }
 }
