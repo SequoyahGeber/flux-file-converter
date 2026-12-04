@@ -56,13 +56,25 @@ final class FluxMacUITests: XCTestCase {
 
     func testKeyboardShortcutsListEveryMenuShortcut() {
         start()
-        app.menuBars.menuBarItems["Help"].click()
+        let help = app.menuBars.menuBarItems["Help"]
         let item = menuItem("Help", "Keyboard Shortcuts")
+        help.click()
+        // Three runs on 4 December showed the click land on Help with no menu opening: one more click if none opened.
+        if !SharedUIFlows.appears(item, within: 3) { help.click() }
         XCTAssertTrue(SharedUIFlows.appears(item, within: SharedUIFlows.timeout), "The Help menu lists Keyboard Shortcuts")
         item.click()
         XCTAssertTrue(SharedUIFlows.appears(app.descendants(matching: .any)[SharedAccessibilityID.Shortcuts.window], within: SharedUIFlows.timeout))
-        for shortcut in ["⌥⌘/", "⌘F", "⌘K", "⌘↩"] {
-            XCTAssertTrue(app.staticTexts[shortcut].exists, "The shortcuts window lists \(shortcut)")
+        // Each row is one element labelled "<action>, <keys>" since SharedKit 0.4.4 (SK-B-10), not a text per key, in
+        // a lazy grid: search for the action (the field is focused on open) to bring its row in, as Mac Control does.
+        let search = app.descendants(matching: .any)[SharedAccessibilityID.Shortcuts.search]
+        XCTAssertTrue(SharedUIFlows.appears(search, within: SharedUIFlows.timeout), "The shortcuts window has a search field")
+        for (term, shortcut) in [("feedback", "⌥⌘/"), ("search formats", "⌘F"), ("search formats", "⌘K"), ("start", "⌘↩")] {
+            search.click()
+            search.typeKey("a", modifierFlags: .command)
+            search.typeText(XCUIKeyboardKey.delete.rawValue + term)
+            let row = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", shortcut, shortcut)).firstMatch
+            XCTAssertTrue(SharedUIFlows.appears(row, within: SharedUIFlows.timeout), "The shortcuts window lists \(shortcut)")
         }
     }
 
