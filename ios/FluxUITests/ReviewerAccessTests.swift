@@ -75,10 +75,17 @@ final class ReviewerAccessTests: XCTestCase {
         shot.name = name; shot.lifetime = .deleteOnSuccess; add(shot)
     }
 
-    /// Release gate (Phase 5): the system accessibility audit on the converter and on Settings. SharedKit 0.4.3 applies
+    /// Release gate (Phase 5): the system accessibility audit on the converter and on Settings. SharedKit applies
     /// the system-bar contrast scope itself (D-115, D-128); every other issue fails.
+    ///
+    /// The result card's Share… link (FluxColor.link on the success tint) is flagged by the iOS 27 audit although it
+    /// renders at 9.5:1 (measured 4 December 2026, #004087 on #EFFBF2). SharedKit 0.4.4 stopped a window-sized
+    /// "Toolbar" from excusing every contrast issue (D-128), which uncovered it; D-129 measures it from its own
+    /// pixels on every run and still fails it below 4.5:1.
     private func audit() throws {
-        try SharedUIFlows.accessibilityAudit(of: app)
+        try SharedUIFlows.accessibilityAudit(of: app, measuredContrast: [
+            .init("Share…", reason: "FX-A11Y-01: Share… link on the result card, measured 9.5:1"),
+        ])
     }
 
     /// The Settings sheet's system-styled rows and bar button: on the iOS 27 simulator the audit cannot resize system

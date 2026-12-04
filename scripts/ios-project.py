@@ -7,9 +7,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAC = ROOT / "ios"
 PROJECT = MAC / "Flux.xcodeproj"
 
-# Pinned exactly; the coordinator says when to move (0.4.3, D-130).
+# Pinned exactly (0.4.10 since 4 December 2026, the owner: every app on the latest SharedKit).
 SHAREDKIT_URL = "https://github.com/SequoyahGeber/SharedKit.git"
-SHAREDKIT_VERSION = "0.4.3"
+SHAREDKIT_VERSION = "0.4.10"
 
 
 def identifier(name):

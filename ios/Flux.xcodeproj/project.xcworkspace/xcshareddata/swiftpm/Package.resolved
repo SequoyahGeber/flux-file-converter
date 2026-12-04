@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/SequoyahGeber/SharedKit.git",
       "state" : {
-        "revision" : "be44d0701fad5dc7b95942c408b8fdd4e77704a4",
-        "version" : "0.4.3"
+        "revision" : "00abbb1d6a0b6c20720d898b79d822f19da74a54",
+        "version" : "0.4.10"
       }
     },
     {
