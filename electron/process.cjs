@@ -67,7 +67,9 @@ function engineEnvironment(source = process.env) {
   };
 }
 
-function run(command, args, { signal, onLine, timeout = limits.timeout, cwd } = {}) {
+// `tmpdir` points the tool's TMPDIR into the job's own stage, so whatever a cancelled tool leaves there
+// (Ghostscript's gs_* files, AUD-003) is removed with the stage.
+function run(command, args, { signal, onLine, timeout = limits.timeout, cwd, tmpdir } = {}) {
   if (
     typeof command !== 'string' ||
     !Array.isArray(args) ||
@@ -78,6 +80,7 @@ function run(command, args, { signal, onLine, timeout = limits.timeout, cwd } = 
   timeout = Math.min(Math.max(Number(timeout) || limits.timeout, 1), limits.timeout);
   const name = path.basename(command),
     env = engineEnvironment();
+  if (typeof tmpdir === 'string' && path.isAbsolute(tmpdir)) env.TMPDIR = tmpdir;
   if (/^(ffmpeg|ffprobe)$/.test(name)) {
     if (name === 'ffmpeg' && args.includes('-i'))
       args = [...args.slice(0, -1), '-threads', env.OMP_NUM_THREADS, args.at(-1)];

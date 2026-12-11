@@ -201,7 +201,8 @@ async function compress(
             '-f',
             source,
           ],
-          { signal },
+          // A cancelled Ghostscript run leaves its gs_* temp files; keep them in the stage (AUD-003).
+          { signal, tmpdir: stage },
         );
       }
     } else {

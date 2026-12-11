@@ -36,6 +36,22 @@ test('conversion tools receive a minimal environment without app credentials or 
   assert.ok(!env.PATH.includes('evil'));
 });
 
+test('a tool can be given the job stage as its temp folder (AUD-003)', async () => {
+  const stage = await fs.mkdtemp(path.join(os.tmpdir(), 'flux-tmpdir-'));
+  try {
+    const script = "process.stdout.write(process.env.TMPDIR || '')";
+    assert.equal((await run(process.execPath, ['-e', script], { tmpdir: stage })).stdout, stage);
+    assert.notEqual((await run(process.execPath, ['-e', script])).stdout, stage);
+    // Only an absolute path is accepted.
+    assert.notEqual(
+      (await run(process.execPath, ['-e', script], { tmpdir: 'relative' })).stdout,
+      'relative',
+    );
+  } finally {
+    await fs.rm(stage, { recursive: true, force: true });
+  }
+});
+
 test('tool output is bounded and UTF-8 survives fragmented chunks', async () => {
   const lines = [];
   const result = await run(

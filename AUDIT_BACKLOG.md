@@ -112,7 +112,10 @@ Identify the affected native/Electron variant and build, reproduce using a dispo
 
 ## AUD-003 — Cancelling a Ghostscript PDF compression leaves `gs_*` files in the temp folder
 
-- **Status:** OPEN
+- **Status:** FIXED — 12 December 2026. `run` takes a `tmpdir` option that sets the tool's `TMPDIR`, and the lossy PDF
+  branch passes the job stage, so anything a cancelled Ghostscript leaves is removed with the stage. Regression test
+  in `tests/runtime.test.cjs` ("a tool can be given the job stage as its temp folder"); the soak command below (seed
+  1, 300 jobs, 14 cancelled, lossy PDF route exercised) now exits 0 with 0 temp entries.
 - **Severity:** Low / P3 (three zero-byte files per cancelled job; no data loss, but they accumulate in a long session and are never swept).
 - **Found by:** long-session soak `FLUX-BL-012`, record in `docs/audit-evidence/2026-11-03-soak/`.
 - **Paths:** `electron/compression.cjs` (`compress`, the `lossy` PDF branch that runs `engines.ghostscript`); `electron/process.cjs` (`run`, SIGTERM then SIGKILL after 1.5 s on abort). Engine code was not changed.
