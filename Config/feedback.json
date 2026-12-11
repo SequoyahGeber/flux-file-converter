@@ -13,5 +13,6 @@
   ],
   "s2s_key_ids": {
     "development": "2d8241671dcb06533792f0476cd0c4f410a16c770a6efa0a807e89b3cbe12258"
-  }
+  },
+  "bundle_id": "com.sequoyah.flux.mac"
 }
